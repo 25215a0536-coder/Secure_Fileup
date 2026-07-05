@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileUp | Seamless File Storage & Transfer</title>
+  <meta name="description" content="FileUp helps teams store, secure, and transfer files seamlessly with high speed and enterprise-grade reliability." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/frontend/landing%20page/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.18/dist/lenis.css" />
+  <style>
+    /* Hide page until auth check completes to prevent flash */
+    body.auth-checking { opacity: 0; pointer-events: none; }
+    body.auth-ready   { opacity: 1; transition: opacity 0.25s ease; }
+  </style>
+</head>
+<body class="auth-checking">
+  <!-- Auth redirect: if session exists, go straight to dashboard -->
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    (async () => {
+      try {
+        const res = await fetch("/api/config", { cache: "no-store" });
+        if (!res.ok) throw new Error("Config fetch failed");
+        const { SUPABASE_URL, SUPABASE_ANON_KEY } = await res.json();
+        if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new Error("Missing Supabase config");
+
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+
+        const { data: { session }, error } = await supabase.auth.getSession();
+
+        if (error) {
+          console.warn("[FileUp] Session check error:", error.message);
+        }
+
+        if (session) {
+          console.log("[FileUp] Active session found — redirecting to dashboard");
+          window.location.replace("/dashboard");
+          return; // keep body hidden while redirect happens
+        }
+
+        console.log("[FileUp] No active session — showing landing page");
+      } catch (err) {
+        console.error("[FileUp] Auth check failed, showing landing page:", err);
+      }
+
+      // Reveal the page
+      document.body.classList.remove("auth-checking");
+      document.body.classList.add("auth-ready");
+    })();
+  </script>
+  <div class="page-bg"></div>
+  <div id="navTopSentinel" class="nav-top-sentinel" aria-hidden="true"></div>
+  <div id="stickyHeader" class="navbar-shell">
+    <header class="navbar container">
+      <a href="/landing" class="brand" aria-label="FileUp home">
+        <img src="/assets/logo.png" alt="FileUp logo" class="logo" />
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#security">Security</a>
+        <a href="#transfer">Transfer</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <div class="auth-buttons">
+        <a href="/login?mode=login" class="btn btn-outline btn-auth">Login</a>
+        <a href="/login?mode=signup" class="btn btn-primary btn-auth btn-glow">Sign up</a>
+      </div>
+    </header>
+  </div>
+
+  <main>
+    <section class="hero container">
+      <div class="hero-content">
+        <p class="eyebrow">SEAMLESS FILE STORAGE & TRANSFER</p>
+        <h1>Store, Share, and Transfer Files Faster with <span>FileUp</span>.</h1>
+        <p class="hero-text">
+          Built for creators, teams, and businesses that need secure cloud storage,
+          instant sharing, and smooth collaboration in one place.
+        </p>
+        <div class="hero-actions">
+          <a href="/login?mode=signup" class="btn btn-primary btn-glow">Start Free</a>
+          <a href="#features" class="btn btn-outline btn-ghost">Explore Features</a>
+        </div>
+        <div class="feature-slider" aria-label="Performance highlights">
+          <div class="slider-window">
+            <div class="slider-track" id="featureSliderTrack">
+              <article class="metric-slide is-active">
+                <h3>99.99%</h3>
+                <p>Uptime reliability</p>
+              </article>
+              <article class="metric-slide">
+                <h3>10x</h3>
+                <p>Faster uploads</p>
+              </article>
+              <article class="metric-slide">
+                <h3>AES-256</h3>
+                <p>Data encryption</p>
+              </article>
+            </div>
+          </div>
+          <div class="slider-dots" id="sliderDots" aria-label="Slide indicators">
+            <button class="dot is-active" data-index="0" aria-label="Go to first highlight"></button>
+            <button class="dot" data-index="1" aria-label="Go to second highlight"></button>
+            <button class="dot" data-index="2" aria-label="Go to third highlight"></button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="File upload animation">
+        <div class="lottie-shell">
+          <div id="landingLottie" class="lottie-canvas"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="features container">
+      <div class="features-divider"></div>
+      <p class="eyebrow">FEATURES</p>
+      <h2>Everything you need to move files without friction</h2>
+      <p class="section-subtext">
+        FileUp focuses on speed, security, and control so your team can share files
+        confidently at any scale.
+      </p>
+      <div class="feature-grid">
+        <article class="feature-card reveal-card">
+          <div class="fc-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>End-to-End Security</h3>
+          <p>Protect every upload with encryption at rest and in transit, plus role-based access controls for your workspace.</p>
+        </article>
+        <article class="feature-card reveal-card">
+          <div class="fc-icon fc-icon--blue">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <h3>Lightning Fast Transfer</h3>
+          <p>Large files move quickly with chunked uploads, resumable transfers, and optimized global delivery.</p>
+        </article>
+        <article class="feature-card reveal-card">
+          <div class="fc-icon fc-icon--cyan">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <h3>Smart Link Sharing</h3>
+          <p>Send files with expiring links, password protection, and download tracking to keep sharing secure and measurable.</p>
+        </article>
+        <article class="feature-card reveal-card">
+          <div class="fc-icon fc-icon--green">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3>Team Collaboration</h3>
+          <p>Organize files into shared spaces, add comments, and keep teams aligned with a single source of truth.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECURITY GRAPH -->
+    <section id="security" class="security-section container">
+      <div class="security-header reveal-card">
+        <p class="eyebrow">SECURITY COMPARISON</p>
+        <h2>How FileUp stacks up against the competition</h2>
+        <p class="section-subtext">FileUp leads in every critical security dimension &#8212; from zero-knowledge architecture to end-to-end encryption.</p>
+      </div>
+      <div class="graph-wrapper reveal-card">
+        <div class="graph-glow-bg"></div>
+        <div class="graph-container" id="securityGraph">
+          <div class="graph-labels" id="graphLabels">
+            <span data-metric="0">Encryption</span>
+            <span data-metric="1">Privacy</span>
+            <span data-metric="2">Access Control</span>
+            <span data-metric="3">Zero Knowledge</span>
+            <span data-metric="4">Data Integrity</span>
+          </div>
+          <svg class="graph-svg" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet">
+            <!-- Grid -->
+            <line x1="60" y1="260" x2="560" y2="260" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <line x1="60" y1="260" x2="60" y2="30"  stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <line x1="60" y1="202" x2="560" y2="202" stroke="rgba(255,255,255,0.03)" stroke-width="1" stroke-dasharray="4 8"/>
+            <line x1="60" y1="145" x2="560" y2="145" stroke="rgba(255,255,255,0.03)" stroke-width="1" stroke-dasharray="4 8"/>
+            <line x1="60" y1="87"  x2="560" y2="87"  stroke="rgba(255,255,255,0.03)" stroke-width="1" stroke-dasharray="4 8"/>
+            <line x1="60" y1="30"  x2="560" y2="30"  stroke="rgba(255,255,255,0.03)" stroke-width="1" stroke-dasharray="4 8"/>
+
+            <!-- Vertical guide lines (hidden by default, shown on metric hover) -->
+            <line class="graph-guide" data-guide="0" x1="60"  y1="30" x2="60"  y2="260"/>
+            <line class="graph-guide" data-guide="1" x1="185" y1="30" x2="185" y2="260"/>
+            <line class="graph-guide" data-guide="2" x1="310" y1="30" x2="310" y2="260"/>
+            <line class="graph-guide" data-guide="3" x1="435" y1="30" x2="435" y2="260"/>
+            <line class="graph-guide" data-guide="4" x1="560" y1="30" x2="560" y2="260"/>
+
+            <defs>
+              <linearGradient id="fileupGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6a5cff"/><stop offset="100%" stop-color="#2ec5ff"/></linearGradient>
+              <filter id="lineGlow"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="hoverGlow"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="dotGlow"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+
+            <!-- Dropbox line -->
+            <g class="graph-group" data-line="dropbox">
+              <path class="graph-line graph-line--dropbox" d="M 60,195 C 102,197 143,200 185,200 C 227,200 268,195 310,192 C 352,189 393,207 435,205 C 477,203 518,193 560,188" fill="none" stroke="#4a5568" stroke-width="2" stroke-linecap="round"/>
+              <path class="graph-hit" d="M 60,195 C 102,197 143,200 185,200 C 227,200 268,195 310,192 C 352,189 393,207 435,205 C 477,203 518,193 560,188" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round"/>
+              <circle class="graph-pt" data-metric="0" cx="60"  cy="195" r="4" fill="#4a5568"/>
+              <circle class="graph-pt" data-metric="1" cx="185" cy="200" r="4" fill="#4a5568"/>
+              <circle class="graph-pt" data-metric="2" cx="310" cy="192" r="4" fill="#4a5568"/>
+              <circle class="graph-pt" data-metric="3" cx="435" cy="205" r="4" fill="#4a5568"/>
+              <circle class="graph-pt" data-metric="4" cx="560" cy="188" r="4" fill="#4a5568"/>
+            </g>
+
+            <!-- Google Drive line -->
+            <g class="graph-group" data-line="drive">
+              <path class="graph-line graph-line--drive" d="M 60,160 C 102,155 143,150 185,150 C 227,150 268,153 310,155 C 352,157 393,168 435,165 C 477,160 518,152 560,148" fill="none" stroke="#718096" stroke-width="2" stroke-linecap="round"/>
+              <path class="graph-hit" d="M 60,160 C 102,155 143,150 185,150 C 227,150 268,153 310,155 C 352,157 393,168 435,165 C 477,160 518,152 560,148" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round"/>
+              <circle class="graph-pt" data-metric="0" cx="60"  cy="160" r="4" fill="#718096"/>
+              <circle class="graph-pt" data-metric="1" cx="185" cy="150" r="4" fill="#718096"/>
+              <circle class="graph-pt" data-metric="2" cx="310" cy="155" r="4" fill="#718096"/>
+              <circle class="graph-pt" data-metric="3" cx="435" cy="165" r="4" fill="#718096"/>
+              <circle class="graph-pt" data-metric="4" cx="560" cy="148" r="4" fill="#718096"/>
+            </g>
+
+            <!-- FileUp line -->
+            <g class="graph-group" data-line="fileup">
+              <path class="graph-line graph-line--fileup-glow" d="M 60,85 C 102,70 143,57 185,55 C 227,53 268,51 310,50 C 352,49 393,46 435,45 C 477,44 518,42 560,42" fill="none" stroke="url(#fileupGrad)" stroke-width="3.5" stroke-linecap="round" filter="url(#lineGlow)" opacity="0.35"/>
+              <path class="graph-line graph-line--fileup" d="M 60,85 C 102,70 143,57 185,55 C 227,53 268,51 310,50 C 352,49 393,46 435,45 C 477,44 518,42 560,42" fill="none" stroke="url(#fileupGrad)" stroke-width="3.5" stroke-linecap="round"/>
+              <path class="graph-hit" d="M 60,85 C 102,70 143,57 185,55 C 227,53 268,51 310,50 C 352,49 393,46 435,45 C 477,44 518,42 560,42" fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round"/>
+              <circle class="graph-pt graph-pt--fileup" data-metric="0" cx="60"  cy="85" r="5" fill="#6a5cff"/>
+              <circle class="graph-pt graph-pt--fileup" data-metric="1" cx="185" cy="55" r="5" fill="#7a6eff"/>
+              <circle class="graph-pt graph-pt--fileup" data-metric="2" cx="310" cy="50" r="5" fill="#4da8ff"/>
+              <circle class="graph-pt graph-pt--fileup" data-metric="3" cx="435" cy="45" r="5" fill="#2ec5ff"/>
+              <circle class="graph-pt graph-pt--fileup" data-metric="4" cx="560" cy="42" r="5" fill="#2ec5ff"/>
+            </g>
+
+            <!-- Animated travelling dots (FileUp only) -->
+            <circle class="graph-dot graph-dot-1" r="4" fill="#6a5cff"><animateMotion dur="4s" repeatCount="indefinite" path="M 60,85 C 102,70 143,57 185,55 C 227,53 268,51 310,50 C 352,49 393,46 435,45 C 477,44 518,42 560,42"/></circle>
+            <circle class="graph-dot graph-dot-2" r="3" fill="#2ec5ff"><animateMotion dur="4s" repeatCount="indefinite" begin="1.3s" path="M 60,85 C 102,70 143,57 185,55 C 227,53 268,51 310,50 C 352,49 393,46 435,45 C 477,44 518,42 560,42"/></circle>
+            <circle class="graph-dot graph-dot-3" r="3" fill="#9b8aff"><animateMotion dur="4s" repeatCount="indefinite" begin="2.6s" path="M 60,85 C 102,70 143,57 185,55 C 227,53 268,51 310,50 C 352,49 393,46 435,45 C 477,44 518,42 560,42"/></circle>
+          </svg>
+
+          <!-- End-of-line platform labels -->
+          <div class="graph-endlabels" id="graphEndLabels">
+            <div class="graph-endlabel graph-endlabel--fileup" data-line="fileup">
+              <img src="/assets/logo.png" alt="FileUp" width="20" height="20" />
+              <span>FileUp</span>
+            </div>
+            <div class="graph-endlabel graph-endlabel--drive" data-line="drive">
+              <img src="/assets/google_drive.svg" alt="Google Drive" width="16" height="16" />
+              <span>Drive</span>
+            </div>
+            <div class="graph-endlabel graph-endlabel--dropbox" data-line="dropbox">
+              <img src="/assets/Dropbox_logo.svg" alt="Dropbox" width="16" height="16" />
+              <span>Dropbox</span>
+            </div>
+          </div>
+
+          <!-- Hover tooltip (platform + metric) -->
+          <div class="graph-tooltip" id="graphTooltip" aria-hidden="true">
+            <img class="graph-tooltip__logo" id="graphTooltipLogo" src="" alt="" />
+            <span class="graph-tooltip__label" id="graphTooltipLabel"></span>
+          </div>
+
+          <!-- Metric tooltip -->
+          <div class="graph-metric-tip" id="graphMetricTip" aria-hidden="true">
+            <strong id="graphMetricName"></strong>
+            <p id="graphMetricDesc"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Why FileUp Performs Better -->
+      <div class="metric-explainer reveal-card">
+        <p class="eyebrow" style="text-align:center;margin-bottom:.4rem">WHY FILEUP PERFORMS BETTER</p>
+        <p class="section-subtext" style="text-align:center;max-width:520px;margin-inline:auto;margin-bottom:2rem">A breakdown of what separates FileUp from legacy cloud storage providers across every critical security metric.</p>
+
+        <div class="metric-grid">
+          <!-- Encryption -->
+          <div class="metric-card">
+            <div class="metric-card__icon metric-card__icon--encryption">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h4 class="metric-card__title">Encryption</h4>
+            <ul class="metric-card__list">
+              <li class="metric-card__item metric-card__item--fileup"><span class="metric-card__platform">FileUp</span><span class="metric-card__value">AES-256 client-side encryption</span></li>
+              <li class="metric-card__item metric-card__item--drive"><span class="metric-card__platform">Google Drive</span><span class="metric-card__value">Server-side encryption only</span></li>
+              <li class="metric-card__item metric-card__item--dropbox"><span class="metric-card__platform">Dropbox</span><span class="metric-card__value">Server-side encryption only</span></li>
+            </ul>
+          </div>
+
+          <!-- Privacy -->
+          <div class="metric-card">
+            <div class="metric-card__icon metric-card__icon--privacy">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </div>
+            <h4 class="metric-card__title">Privacy</h4>
+            <ul class="metric-card__list">
+              <li class="metric-card__item metric-card__item--fileup"><span class="metric-card__platform">FileUp</span><span class="metric-card__value">Zero-knowledge architecture</span></li>
+              <li class="metric-card__item metric-card__item--drive"><span class="metric-card__platform">Google Drive</span><span class="metric-card__value">Metadata accessible to provider</span></li>
+              <li class="metric-card__item metric-card__item--dropbox"><span class="metric-card__platform">Dropbox</span><span class="metric-card__value">Limited privacy protection</span></li>
+            </ul>
+          </div>
+
+          <!-- Access Control -->
+          <div class="metric-card">
+            <div class="metric-card__icon metric-card__icon--access">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h4 class="metric-card__title">Access Control</h4>
+            <ul class="metric-card__list">
+              <li class="metric-card__item metric-card__item--fileup"><span class="metric-card__platform">FileUp</span><span class="metric-card__value">MFA + granular role-based permissions</span></li>
+              <li class="metric-card__item metric-card__item--drive"><span class="metric-card__platform">Google Drive</span><span class="metric-card__value">Basic sharing permissions</span></li>
+              <li class="metric-card__item metric-card__item--dropbox"><span class="metric-card__platform">Dropbox</span><span class="metric-card__value">Folder-level shared access</span></li>
+            </ul>
+          </div>
+
+          <!-- Zero Knowledge -->
+          <div class="metric-card">
+            <div class="metric-card__icon metric-card__icon--zk">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            </div>
+            <h4 class="metric-card__title">Zero Knowledge</h4>
+            <ul class="metric-card__list">
+              <li class="metric-card__item metric-card__item--fileup"><span class="metric-card__platform">FileUp</span><span class="metric-card__value">Provider can never access your data</span></li>
+              <li class="metric-card__item metric-card__item--drive"><span class="metric-card__platform">Google Drive</span><span class="metric-card__value">Provider holds decryption keys</span></li>
+              <li class="metric-card__item metric-card__item--dropbox"><span class="metric-card__platform">Dropbox</span><span class="metric-card__value">Provider holds decryption keys</span></li>
+            </ul>
+          </div>
+
+          <!-- Data Integrity -->
+          <div class="metric-card">
+            <div class="metric-card__icon metric-card__icon--integrity">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h4 class="metric-card__title">Data Integrity</h4>
+            <ul class="metric-card__list">
+              <li class="metric-card__item metric-card__item--fileup"><span class="metric-card__platform">FileUp</span><span class="metric-card__value">SHA-256 checksum per chunk + tamper proof</span></li>
+              <li class="metric-card__item metric-card__item--drive"><span class="metric-card__platform">Google Drive</span><span class="metric-card__value">Basic file-level checksums</span></li>
+              <li class="metric-card__item metric-card__item--dropbox"><span class="metric-card__platform">Dropbox</span><span class="metric-card__value">File hash on upload only</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSFER SECTION -->
+    <section id="transfer" class="transfer-section container">
+      <div class="transfer-grid">
+        <div class="transfer-text reveal-card">
+          <p class="eyebrow">ENCRYPTED TRANSFER</p>
+          <h2>Parallel encrypted chunk uploads</h2>
+          <p class="section-subtext" style="margin-top:0.8rem">Files are split, encrypted, and uploaded in parallel chunks for maximum speed and security. Each chunk is independently verified for integrity.</p>
+          <button class="btn btn-primary btn-glow" id="tryDemoBtn" style="margin-top:1.5rem">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.5rem"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Try Demo
+          </button>
+        </div>
+        <div class="transfer-visual reveal-card">
+          <div class="chunk-animation" id="chunkAnimation">
+            <div class="chunk-file">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6a5cff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span class="chunk-file-label">file.zip</span>
+            </div>
+            <div class="chunk-stream">
+              <div class="chunk-block chunk-block--1"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+              <div class="chunk-block chunk-block--2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+              <div class="chunk-block chunk-block--3"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+              <div class="chunk-block chunk-block--4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+            </div>
+            <div class="chunk-cloud">
+              <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#2ec5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              <span class="chunk-cloud-label">Secure Cloud</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo Modal -->
+    <div class="demo-modal-overlay" id="demoModal">
+      <div class="demo-modal">
+        <button class="demo-modal-close" id="closeDemoModal" aria-label="Close demo">&#215;</button>
+        <h3>Secure Upload Demo</h3>
+        <div class="demo-steps">
+          <div class="demo-step" id="demoStep1">
+            <div class="demo-step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+            <div class="demo-step-content">
+              <p class="demo-step-label">Step 1</p>
+              <p class="demo-step-title">Encrypting file...</p>
+              <div class="demo-progress"><div class="demo-progress-bar demo-progress-encrypt"></div></div>
+            </div>
+          </div>
+          <div class="demo-step" id="demoStep2">
+            <div class="demo-step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
+            <div class="demo-step-content">
+              <p class="demo-step-label">Step 2</p>
+              <p class="demo-step-title">Uploading securely...</p>
+              <div class="demo-progress"><div class="demo-progress-bar demo-progress-upload"></div></div>
+            </div>
+          </div>
+          <div class="demo-step" id="demoStep3">
+            <div class="demo-step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div class="demo-step-content">
+              <p class="demo-step-label">Step 3</p>
+              <p class="demo-step-title">Verifying integrity...</p>
+              <div class="demo-check-wrap">
+                <svg class="demo-checkmark" viewBox="0 0 52 52" width="36" height="36">
+                  <circle cx="26" cy="26" r="24" fill="none" stroke="#2ec5ff" stroke-width="2" class="demo-check-circle"/>
+                  <path fill="none" stroke="#2ec5ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14 27l7 7 16-16" class="demo-check-path"/>
+                </svg>
+                <span class="demo-success-text">File secured successfully!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICING -->
+    <section id="pricing" class="pricing-section container">
+      <div class="pricing-header reveal-card">
+        <p class="eyebrow">PROJECT EDITION</p>
+        <h2>Project Edition</h2>
+        <p class="section-subtext" style="text-align:center;margin-inline:auto">This is an academic minor project built for demonstration purposes.</p>
+      </div>
+
+      <div class="pricing-card-wrapper reveal-card">
+        <div class="pricing-card">
+          <div class="pricing-card-glow"></div>
+          <div class="pricing-badge">Academic</div>
+          <h3 class="pricing-plan-name">FileUp &ndash; Academic Edition</h3>
+          <div class="pricing-price">
+            <span class="pricing-amount">Free</span>
+            <span class="pricing-period">forever</span>
+          </div>
+          <ul class="pricing-features">
+            <li><span class="pricing-check">&#10004;</span>AES-256 Encryption</li>
+            <li><span class="pricing-check">&#10004;</span>Secure File Upload</li>
+            <li><span class="pricing-check">&#10004;</span>Private Storage Buckets</li>
+            <li><span class="pricing-check">&#10004;</span>JWT Authentication</li>
+            <li><span class="pricing-check">&#10004;</span>Encrypted Transfer</li>
+            <li><span class="pricing-check">&#10004;</span>Modern Dashboard UI</li>
+            <li><span class="pricing-check">&#10004;</span>Supabase Storage Integration</li>
+          </ul>
+          <a href="/login?mode=signup" class="btn btn-primary btn-glow pricing-cta">Get Started</a>
+        </div>
+      </div>
+
+      <p class="pricing-disclaimer reveal-card">For educational and demonstration purposes only.</p>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-glow"></div>
+    <div class="footer-inner container">
+      <div class="footer-grid">
+        <!-- Brand -->
+        <div class="footer-col footer-brand">
+          <a href="/landing" class="footer-logo-link" aria-label="FileUp home">
+            <img src="/assets/logo.png" alt="FileUp logo" class="footer-logo" />
+          </a>
+          <p class="footer-desc">Secure encrypted cloud storage platform built for a B.Tech CSE minor project.</p>
+        </div>
+
+        <!-- Product -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Product</h4>
+          <ul class="footer-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#security">Security</a></li>
+            <li><a href="#transfer">Transfer</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+
+        <!-- Legal -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Legal</h4>
+          <ul class="footer-links">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="/frontend/login_page/terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="#">Security Policy</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Contact</h4>
+          <ul class="footer-links">
+            <li>
+              <a href="mailto:fileuphelp@gmail.com" class="footer-email">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                fileuphelp@gmail.com
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 FileUp &ndash; Academic Project. Built for demonstration purposes.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+  <script src="/frontend/landing%20page/script.js"></script>
+  <script src="/frontend/landing%20page/graph-hover.js"></script>
+</body>
+</html>

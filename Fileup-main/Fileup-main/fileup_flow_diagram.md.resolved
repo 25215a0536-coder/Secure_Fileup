@@ -1,0 +1,117 @@
+# FileUp — Proposed Flow Diagram
+
+---
+
+## System Overview Flow
+
+```mermaid
+flowchart TD
+    START(["🟢 User"]) --> LP["Landing Page"]
+    LP --> AUTH_CHOICE{"Register\nor Login?"}
+
+    AUTH_CHOICE -- "Register" --> REG["Register\n(email + password)"]
+    AUTH_CHOICE -- "Login" --> LOG["Login\n(email + password)"]
+
+    REG --> HASH["Bcrypt Hash\nPassword"]
+    HASH --> STORE_USER["Store in\napp_users"]
+    STORE_USER --> JWT["Generate\nJWT Token"]
+
+    LOG --> VERIFY["Bcrypt\nVerify"]
+    VERIFY --> JWT
+
+    JWT --> DASHBOARD["Dashboard"]
+
+    DASHBOARD --> UP_OR_DOWN{"Upload or\nDownload?"}
+```
+
+---
+
+## Upload Flow (Encryption + Storage)
+
+```mermaid
+flowchart TD
+    UP["📤 Upload File"] --> RESOLVE_KEY{"Password\nProvided?"}
+
+    RESOLVE_KEY -- "No" --> MASTER["Use Master\nEncryption Key"]
+    RESOLVE_KEY -- "Yes" --> DERIVE["PBKDF2 Derive Key\n(password + userId + salt)"]
+    DERIVE --> HMAC["HMAC-SHA256\nCombine with\nMaster Key"]
+
+    MASTER --> ENC["AES-256-GCM\nEncrypt File"]
+    HMAC --> ENC
+
+    ENC --> SHA["SHA-256\nChecksum"]
+
+    SHA --> DUP_CHECK{"File Already\nExists?"}
+
+    DUP_CHECK -- "Yes" --> NEW_VER["Create New\nVersion (v2, v3...)"]
+    DUP_CHECK -- "No" --> V1["Create\nVersion 1"]
+
+    NEW_VER --> SUPA_UPLOAD["Upload Encrypted\nBlob to Supabase\nStorage"]
+    V1 --> SUPA_UPLOAD
+
+    SUPA_UPLOAD --> META["Save Metadata\n(IV, AuthTag, Salt,\nChecksum)"]
+
+    META --> DB_META[("file_metadata\n+ file_versions\nDB")]
+    SUPA_UPLOAD --> BUCKET[("Supabase\nStorage Bucket")]
+```
+
+---
+
+## Download Flow (Retrieval + Decryption)
+
+```mermaid
+flowchart TD
+    DL["📥 Download\nRequest"] --> AUTH_CHECK["JWT Auth\nMiddleware"]
+
+    AUTH_CHECK --> FETCH_META["Fetch Metadata\nfrom DB"]
+    FETCH_META --> DB[("file_metadata\nDB")]
+
+    FETCH_META --> OWNER_CHECK{"Owner\nMatch?"}
+    OWNER_CHECK -- "No" --> DENY["❌ 404\nNot Found"]
+    OWNER_CHECK -- "Yes" --> FETCH_BLOB["Fetch Encrypted\nBlob from Storage"]
+    FETCH_BLOB --> BUCKET[("Supabase\nStorage")]
+
+    FETCH_BLOB --> RESOLVE_DK{"Password\nProtected?"}
+    RESOLVE_DK -- "No" --> USE_MASTER["Use Master Key"]
+    RESOLVE_DK -- "Yes" --> RE_DERIVE["PBKDF2\nRe-derive Key"]
+    RE_DERIVE --> RE_HMAC["HMAC Combine\nwith Master Key"]
+
+    USE_MASTER --> DEC["AES-256-GCM\nDecrypt"]
+    RE_HMAC --> DEC
+
+    DEC --> VERIFY_TAG{"AuthTag\nValid?"}
+    VERIFY_TAG -- "No" --> TAMPER["❌ Tampered /\nWrong Password"]
+    VERIFY_TAG -- "Yes" --> SEND["✅ Send\nDecrypted File"]
+```
+
+---
+
+## Complete System Architecture
+
+```mermaid
+flowchart LR
+        LAND["Landing Page"]
+        LOGIN["Login / Register"]
+        DASH["Dashboard"]
+    end
+
+    subgraph Backend ["Express Backend"]
+        AUTH_R["Auth Routes\n(JWT + Bcrypt)"]
+        FILE_R["File Routes\n(CRUD + Versions)"]
+        ENC_S["Encryption\n(AES-256-GCM)"]
+        MW["Middleware\n(Rate Limit, Auth)"]
+    end
+
+    subgraph Supabase ["Supabase"]
+        DB[("app_users\nfile_metadata\nfile_versions")]
+        STORE[("Storage\nBucket")]
+    end
+
+    LAND --> LOGIN
+    LOGIN --> AUTH_R
+    AUTH_R --> DB
+    DASH --> MW --> FILE_R
+    FILE_R --> ENC_S
+    ENC_S --> STORE
+    FILE_R --> DB
+```

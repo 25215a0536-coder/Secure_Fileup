@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileUp Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body class="dashboard-page">
+  <div class="dashboard-shell">
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="brand-row">
+          <img src="../../assets/logo.png" alt="FileUp" class="brand-logo" />
+          <button id="collapseSidebar" class="icon-btn" type="button" aria-label="Collapse sidebar">⟨</button>
+        </div>
+
+        <nav class="side-nav" aria-label="Dashboard navigation">
+          <button class="nav-item is-active" data-view="overview">🏠 <span>Dashboard</span></button>
+          <button class="nav-item" data-view="files">📁 <span>My Files</span></button>
+          <button class="nav-item" data-view="starred">⭐ <span>Starred</span></button>
+          <button class="nav-item" data-view="shared">🔗 <span>Shared</span></button>
+          <button class="nav-item" data-view="activity">📊 <span>Activity</span></button>
+          <button class="nav-item" data-view="settings">⚙ <span>Settings</span></button>
+        </nav>
+      </div>
+
+      <button id="logoutBtn" class="logout-btn" type="button">🚪 Logout</button>
+    </aside>
+
+    <div id="mobileOverlay" class="mobile-overlay"></div>
+
+    <section class="main-panel">
+      <header class="topbar">
+        <div class="top-left">
+          <button id="openSidebar" class="icon-btn mobile-only" type="button" aria-label="Open menu">☰</button>
+          <div class="search-wrap">
+            <span>🔍</span>
+            <input id="searchInput" type="search" placeholder="Search files, type, date..." />
+          </div>
+        </div>
+
+        <div class="top-right">
+          <button id="uploadBtn" class="primary-btn" type="button">Upload</button>
+          <input id="uploadInput" type="file" multiple hidden />
+
+          <div class="avatar-menu">
+            <button id="avatarBtn" class="avatar-btn" type="button" aria-label="Open profile menu">R</button>
+            <div id="avatarDropdown" class="dropdown hidden">
+              <p id="userEmailLabel">Signed in</p>
+              <a href="../landing%20page/index.html">Landing page</a>
+              <button id="logoutBtnDropdown" type="button">Logout</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <section id="view-overview" class="view is-visible">
+          <article class="welcome-card card">
+            <h1 id="welcomeTitle">Welcome back 👋</h1>
+            <p>Your files are securely encrypted. <span class="secure-tag">🔐 Secure</span></p>
+          </article>
+
+          <article class="usage-card card">
+            <div class="card-title-row">
+              <h2>Storage Usage</h2>
+              <span id="usageText">0 GB of 10 GB used</span>
+            </div>
+            <div class="progress-track">
+              <div id="usageBar" class="progress-fill"></div>
+            </div>
+          </article>
+
+          <section class="stats-grid" id="statsGrid"></section>
+
+          <article class="card recent-card">
+            <div class="card-title-row">
+              <h2>Recent Files</h2>
+              <button class="ghost-btn" data-jump-view="files" type="button">Open My Files</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th>Size</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recentFilesBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="view-files" class="view">
+          <article class="card">
+            <div class="card-title-row wrap-gap">
+              <h2>My Files</h2>
+              <div class="inline-controls">
+                <button id="gridViewBtn" class="ghost-btn is-active" type="button">Grid</button>
+                <button id="listViewBtn" class="ghost-btn" type="button">List</button>
+              </div>
+            </div>
+            <div id="myFilesGrid" class="files-grid"></div>
+            <div id="myFilesList" class="table-wrap hidden">
+              <table>
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th>Encrypted</th>
+                    <th>Size</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="filesListBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="view-starred" class="view">
+          <article class="card">
+            <h2>Starred Files</h2>
+            <div id="starredGrid" class="files-grid"></div>
+          </article>
+        </section>
+
+        <section id="view-shared" class="view">
+          <article class="card">
+            <h2>Shared Links</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th>Expires</th>
+                    <th>Password</th>
+                    <th>Downloads</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sharedBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="view-activity" class="view">
+          <article class="card">
+            <h2>Activity Timeline</h2>
+            <div id="activityTimeline" class="timeline"></div>
+          </article>
+        </section>
+
+        <section id="view-settings" class="view">
+          <article class="card settings-grid">
+            <section>
+              <h3>Security Status</h3>
+              <p>All files in this workspace are marked encrypted and isolated by user path policies.</p>
+            </section>
+            <section>
+              <h3>Largest Files</h3>
+              <ul id="largestFiles" class="simple-list"></ul>
+            </section>
+            <section>
+              <h3>File Type Breakdown</h3>
+              <ul id="typeBreakdown" class="simple-list"></ul>
+            </section>
+          </article>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <button id="fabUpload" class="fab-upload" type="button" aria-label="Upload files">⤴ Upload</button>
+
+  <div id="shareModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal-content">
+      <button id="closeShareModal" class="close-btn" type="button" aria-label="Close modal">×</button>
+      <h3 id="shareTitle">Create Secure Share Link</h3>
+      <p id="shareFileLabel" class="muted">File</p>
+      <label>
+        <span>Expiry (hours)</span>
+        <input id="shareExpiry" type="number" min="1" max="168" value="24" />
+      </label>
+      <label>
+        <span>Password (optional)</span>
+        <input id="sharePassword" type="text" placeholder="Optional access password" />
+      </label>
+      <button id="createShareLinkBtn" class="primary-btn" type="button">Generate Link</button>
+      <label>
+        <span>Generated Link</span>
+        <input id="generatedLink" type="text" readonly />
+      </label>
+      <button id="copyShareBtn" class="ghost-btn" type="button">Copy Link</button>
+      <p class="tiny-note">Password checks and download counters are tracked in app state; for strict enforcement use a server/API layer.</p>
+    </div>
+  </div>
+
+  <div id="versionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="versionTitle">
+    <div class="modal-content">
+      <button id="closeVersionModal" class="close-btn" type="button" aria-label="Close modal">×</button>
+      <h3 id="versionTitle">Version History</h3>
+      <div id="versionList" class="version-list"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/dashboard-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileUp Auth</title>
+  <meta name="description" content="FileUp – Secure cloud storage authentication" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <!-- ========== LEFT: BRANDING ========== -->
+    <section class="auth-left">
+      <div class="left-top">
+        <img src="/assets/logo.png" alt="FileUp logo" class="brand-logo" />
+        <a href="/landing" class="back-link">Back to website</a>
+      </div>
+
+      <div class="feature-image" aria-hidden="true"></div>
+
+      <div class="left-lottie-wrap" aria-hidden="true">
+        <div id="authLottie" class="left-lottie"></div>
+      </div>
+
+      <div class="left-copy">
+        <h2>Secure. Store. Share.</h2>
+        <p>Enterprise-grade cloud storage with instant transfer and secure collaboration for modern teams.</p>
+      </div>
+    </section>
+
+    <!-- ========== RIGHT: AUTH FORM ========== -->
+    <section class="auth-right">
+      <div class="form-wrap glass">
+        <h1 id="formTitle">Create an account</h1>
+        <p class="subtitle">
+          <span id="modeText">Already have an account?</span>
+          <button id="modeToggle" type="button" class="text-link" aria-label="Switch authentication mode">Log in</button>
+        </p>
+
+        <form id="authForm" class="auth-form" novalidate>
+          <!-- Name row -->
+          <div id="nameRow" class="name-row">
+            <label>
+              <span>First Name</span>
+              <input id="firstName" name="firstName" type="text" placeholder="First name" autocomplete="given-name" />
+            </label>
+            <label>
+              <span>Last Name</span>
+              <input id="lastName" name="lastName" type="text" placeholder="Last name" autocomplete="family-name" />
+            </label>
+          </div>
+
+          <!-- Email -->
+          <label>
+            <span>Email</span>
+            <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+          </label>
+
+          <!-- Password -->
+          <label>
+            <span>Password</span>
+            <div class="password-field">
+              <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required minlength="6" />
+              <button id="togglePassword" class="eye-btn" type="button" aria-label="Show password">Show</button>
+            </div>
+          </label>
+
+          <!-- Terms -->
+          <label id="termsRow" class="check-row">
+            <input id="terms" type="checkbox" disabled />
+            <span>
+              I agree to the
+              <button id="focusTerms" type="button" class="inline-link">Terms &amp; Conditions</button>
+            </span>
+          </label>
+
+          <p id="termsReadStatus" class="terms-read-status">Read Terms &amp; Conditions popup till the end to enable agreement.</p>
+
+          <!-- Submit -->
+          <button id="submitBtn" class="primary-btn" type="submit">Create Account</button>
+          <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+
+        <!-- Divider -->
+        <div class="divider"><span>Or continue with</span></div>
+
+        <!-- Social login -->
+        <div class="social-buttons">
+          <button id="googleLogin" class="social-btn" type="button">
+            <img src="/assets/google.png" alt="Google" class="social-icon" />
+            <span>Google</span>
+          </button>
+          <button class="social-btn" type="button" disabled title="Coming soon">
+            <img src="/assets/apple.png" alt="Apple" class="social-icon" />
+            <span>Apple</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== TERMS MODAL ========== -->
+  <div id="termsModal" class="terms-modal hidden" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="terms-modal-content">
+      <button id="closeTerms" type="button" class="terms-close" aria-label="Close terms popup">&times;</button>
+      <div class="terms-head">
+        <img src="/assets/logo.png" alt="FileUp logo" class="terms-logo" />
+        <div>
+          <strong id="termsModalTitle">FileUp Terms &amp; Conditions</strong>
+          <p>Read till the last point to unlock account agreement.</p>
+        </div>
+      </div>
+
+      <div id="termsScroll" class="terms-scroll" tabindex="0">
+        <ol>
+          <li>
+            <h3>Acceptance of Terms</h3>
+            <p>By creating an account or using FileUp, you confirm that you:</p>
+            <ul>
+              <li>Are at least 18 years old or have parental consent</li>
+              <li>Agree to comply with these Terms</li>
+              <li>Accept responsibility for your account activity</li>
+            </ul>
+            <p>If you do not agree, please do not use the service.</p>
+          </li>
+          <li>
+            <h3>Description of Service</h3>
+            <p>FileUp provides:</p>
+            <ul>
+              <li>Secure cloud file storage</li>
+              <li>File encryption services</li>
+              <li>File sharing features</li>
+              <li>AI-powered file tools (compression, conversion, analysis, etc.)</li>
+            </ul>
+            <p>We may update, modify, or improve features at any time.</p>
+          </li>
+          <li>
+            <h3>Account Responsibility</h3>
+            <p>You are responsible for:</p>
+            <ul>
+              <li>Maintaining the confidentiality of your login credentials</li>
+              <li>All activity under your account</li>
+              <li>Providing accurate information</li>
+            </ul>
+            <p>FileUp is not responsible for unauthorized access caused by your failure to secure your credentials.</p>
+          </li>
+          <li>
+            <h3>User Content &amp; Ownership</h3>
+            <p>You retain full ownership of all files uploaded to FileUp.</p>
+            <p>However, you grant FileUp limited permission to:</p>
+            <ul>
+              <li>Store your files</li>
+              <li>Process files for encryption, compression, or conversion</li>
+              <li>Perform AI analysis when requested</li>
+            </ul>
+            <p>We do not claim ownership of your content.</p>
+          </li>
+          <li>
+            <h3>Encryption &amp; Security Disclaimer</h3>
+            <p>FileUp uses encryption and security measures to protect your data. However:</p>
+            <ul>
+              <li>No system is 100% secure</li>
+              <li>We cannot guarantee absolute protection against cyber attacks</li>
+              <li>Users are encouraged to maintain backups</li>
+            </ul>
+          </li>
+          <li>
+            <h3>AI-Powered Tools</h3>
+            <p>When using AI-based tools:</p>
+            <ul>
+              <li>File processing occurs automatically</li>
+              <li>Results may not always be perfect or error-free</li>
+              <li>You are responsible for verifying outputs</li>
+            </ul>
+            <p>FileUp is not liable for inaccuracies in AI-generated results.</p>
+          </li>
+          <li>
+            <h3>Prohibited Use</h3>
+            <p>You may not use FileUp to:</p>
+            <ul>
+              <li>Upload illegal, harmful, or abusive content</li>
+              <li>Distribute malware or malicious software</li>
+              <li>Store copyrighted material without authorization</li>
+              <li>Attempt unauthorized access to other accounts</li>
+              <li>Reverse engineer or exploit the system</li>
+            </ul>
+            <p>Violation may result in account suspension or termination.</p>
+          </li>
+          <li>
+            <h3>Storage &amp; Data Retention</h3>
+            <ul>
+              <li>Files remain stored until deleted by the user</li>
+              <li>Deleted files may remain temporarily in backups</li>
+              <li>We reserve the right to remove inactive accounts after extended inactivity</li>
+            </ul>
+          </li>
+          <li>
+            <h3>Limitation of Liability</h3>
+            <p>FileUp is provided "as is" without warranties of any kind.</p>
+            <p>We are not liable for:</p>
+            <ul>
+              <li>Data loss</li>
+              <li>Service interruptions</li>
+              <li>Unauthorized access</li>
+              <li>Damages resulting from use of the platform</li>
+            </ul>
+            <p>Your use of FileUp is at your own risk.</p>
+          </li>
+          <li>
+            <h3>Termination</h3>
+            <p>We reserve the right to:</p>
+            <ul>
+              <li>Suspend or terminate accounts violating these Terms</li>
+              <li>Restrict access to protect system security</li>
+            </ul>
+            <p>Users may delete their account at any time.</p>
+          </li>
+          <li>
+            <h3>Changes to Terms</h3>
+            <p>We may update these Terms periodically. Continued use of FileUp after changes means you accept the updated Terms.</p>
+          </li>
+          <li>
+            <h3>Contact Information</h3>
+            <p>For questions regarding these Terms, contact:</p>
+            <p>Email: fileuphelp@gmail.com</p>
+            <p>Company: FileUp</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/auth-page.js"></script>
+</body>
+</html>
